@@ -1,6 +1,7 @@
 using FluentValidation;
 using GameRules.Api.DTOs.Auth;
 using GameRules.Api.DTOs.Games;
+using GameRules.Api.Models;
 
 namespace GameRules.Api.Validators;
 
@@ -22,6 +23,9 @@ public class SectionWriteDtoValidator : AbstractValidator<SectionWriteDto>
     public SectionWriteDtoValidator()
     {
         RuleFor(x => x.Title).NotEmpty().MaximumLength(200);
+        RuleFor(x => x.Type)
+            .Must(t => t is null || SectionTypes.All.Contains(t))
+            .WithMessage("Ongeldig sectietype.");
         RuleForEach(x => x.Items).SetValidator(new ItemWriteDtoValidator());
     }
 }

@@ -38,6 +38,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Section>(e =>
         {
             e.Property(s => s.Title).HasMaxLength(200).IsRequired();
+            e.Property(s => s.Type).HasMaxLength(20).IsRequired().HasDefaultValue(SectionTypes.List);
 
             e.HasMany(s => s.Items)
                 .WithOne(i => i.Section!)

@@ -13,6 +13,9 @@ public class Section
 
     public string Title { get; set; } = string.Empty;
 
+    /// <summary>Render mode: <see cref="SectionTypes.List"/> or <see cref="SectionTypes.Cards"/>.</summary>
+    public string Type { get; set; } = SectionTypes.List;
+
     /// <summary>Optional freeform markdown text for the whole section.</summary>
     public string? Body { get; set; }
 

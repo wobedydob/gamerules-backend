@@ -139,6 +139,7 @@ public class GamesController : ControllerBase
             .Select(s => new Section
             {
                 Title = s.Title.Trim(),
+                Type = SectionTypes.Normalize(s.Type),
                 Body = s.Body,
                 SortOrder = s.SortOrder,
                 Items = s.Items
@@ -187,7 +188,7 @@ public class GamesController : ControllerBase
         game.Sections
             .OrderBy(s => s.SortOrder)
             .Select(s => new SectionDto(
-                s.Id, s.Title, s.Body, s.SortOrder,
+                s.Id, s.Title, s.Type, s.Body, s.SortOrder,
                 s.Items
                     .OrderBy(i => i.SortOrder)
                     .Select(i => new ItemDto(i.Id, i.Title, i.Body, i.SortOrder))

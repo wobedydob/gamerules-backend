@@ -198,6 +198,13 @@ namespace GameRules.Api.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("list");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GameId");

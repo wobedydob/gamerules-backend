@@ -28,6 +28,7 @@ public record GameDetailDto(
 public record SectionDto(
     int Id,
     string Title,
+    string Type,
     string? Body,
     int SortOrder,
     IReadOnlyList<ItemDto> Items);
@@ -51,6 +52,7 @@ public record GameWriteDto(
 
 public record SectionWriteDto(
     string Title,
+    string? Type,
     string? Body,
     int SortOrder,
     List<ItemWriteDto> Items);
