@@ -21,6 +21,8 @@ public record GameDetailDto(
     int? MinPlayers,
     int? MaxPlayers,
     int? PlayTimeMinutes,
+    string? QuickSetup,
+    string? PlayerRules,
     string? CreatedByDisplayName,
     DateTime UpdatedAt,
     IReadOnlyList<SectionDto> Sections);
@@ -48,6 +50,8 @@ public record GameWriteDto(
     int? MinPlayers,
     int? MaxPlayers,
     int? PlayTimeMinutes,
+    string? QuickSetup,
+    string? PlayerRules,
     List<SectionWriteDto> Sections);
 
 public record SectionWriteDto(

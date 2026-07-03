@@ -11,6 +11,8 @@ public class GameWriteDtoValidator : AbstractValidator<GameWriteDto>
     {
         RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
         RuleFor(x => x.Description).MaximumLength(1000);
+        RuleFor(x => x.QuickSetup).MaximumLength(4000);
+        RuleFor(x => x.PlayerRules).MaximumLength(4000);
         RuleFor(x => x.MinPlayers).GreaterThan(0).When(x => x.MinPlayers.HasValue);
         RuleFor(x => x.MaxPlayers).GreaterThanOrEqualTo(x => x.MinPlayers ?? 1)
             .When(x => x.MaxPlayers.HasValue);

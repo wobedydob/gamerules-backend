@@ -134,6 +134,8 @@ public class GamesController : ControllerBase
         game.MinPlayers = dto.MinPlayers;
         game.MaxPlayers = dto.MaxPlayers;
         game.PlayTimeMinutes = dto.PlayTimeMinutes;
+        game.QuickSetup = dto.QuickSetup;
+        game.PlayerRules = dto.PlayerRules;
 
         game.Sections = dto.Sections
             .Select(s => new Section
@@ -183,6 +185,7 @@ public class GamesController : ControllerBase
     private static GameDetailDto ToDetailDto(Game game) => new(
         game.Id, game.Name, game.Slug, game.Description, game.ImageUrl,
         game.MinPlayers, game.MaxPlayers, game.PlayTimeMinutes,
+        game.QuickSetup, game.PlayerRules,
         game.CreatedBy?.DisplayName,
         game.UpdatedAt,
         game.Sections

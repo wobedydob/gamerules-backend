@@ -43,6 +43,31 @@ public static class DbSeeder
 
         await BackfillCardSectionTypesAsync(db);
         await SeedSampleGamesAsync(db);
+        await BackfillSetupAsync(db);
+    }
+
+    /// <summary>Fill QuickSetup/PlayerRules on pre-existing sample games that lack them (never overwrites edits).</summary>
+    private static async Task BackfillSetupAsync(ApplicationDbContext db)
+    {
+        var samples = SampleGames().ToDictionary(g => g.Slug);
+        var existing = await db.Games
+            .Where(g => g.QuickSetup == null && g.PlayerRules == null)
+            .ToListAsync();
+
+        var changed = false;
+        foreach (var game in existing)
+        {
+            if (!samples.TryGetValue(game.Slug, out var sample))
+                continue;
+            if (sample.QuickSetup is null && sample.PlayerRules is null)
+                continue;
+            game.QuickSetup = sample.QuickSetup;
+            game.PlayerRules = sample.PlayerRules;
+            changed = true;
+        }
+
+        if (changed)
+            await db.SaveChangesAsync();
     }
 
     /// <summary>Existing "Kaarten" sections predate the Type column — set them to cards.</summary>
@@ -74,7 +99,8 @@ public static class DbSeeder
 
     private static List<Game> SampleGames()
     {
-        Game G(string name, string desc, int min, int max, int time, List<Section> sections)
+        Game G(string name, string desc, int min, int max, int time, List<Section> sections,
+            string? quickSetup = null, string? playerRules = null)
         {
             foreach (var s in sections)
                 s.Type = SectionTypes.Normalize(s.Type);
@@ -86,6 +112,8 @@ public static class DbSeeder
                 MinPlayers = min,
                 MaxPlayers = max,
                 PlayTimeMinutes = time,
+                QuickSetup = quickSetup,
+                PlayerRules = playerRules,
                 Sections = sections,
             };
         }
@@ -125,7 +153,9 @@ public static class DbSeeder
                         I("Fout?", "Ligt er nog een lagere kaart in een hand? Je verliest samen een leven.", 3)),
                     List("Einde", 3,
                         "Levens op = ronde verloren. Haal je het laatste level? Gewonnen!"),
-                }),
+                },
+                quickSetup: "Leg de levens en werpsterren in het midden. Schud de 100 getalkaarten tot één stapel. Iedereen begint met lege handen.",
+                playerRules: "- **2 spelers:** 12 levels\n- **3 spelers:** 10 levels\n- **4 spelers:** 8 levels\n\nStart met **1 leven per speler** en samen **1 werpster**."),
 
             G("Bever Bende", "Geheugen-kaartspel: zorg dat jouw kaarten zo weinig mogelijk waard zijn.", 2, 6, 20,
                 new List<Section>
@@ -146,7 +176,8 @@ public static class DbSeeder
                         I("Beverkoning", "De hoogste kaart. Zie dat je 'm kwijtraakt!", 4)),
                     List("Einde van de ronde", 5,
                         "Roep aan het begin van je beurt \"stop\". Iedereen legt open; tel de waarden bij elkaar op."),
-                }),
+                },
+                quickSetup: "Schud de kaarten. Geef ieder 4 kaarten, gedekt in een 2×2 voor zich. De rest is de trekstapel; draai de bovenste kaart om als aflegstapel."),
 
             G("Sushi Go!", "Snel kaartspel: pak de lekkerste combinaties sushi van de lopende band.", 2, 5, 15,
                 new List<Section>
@@ -167,7 +198,9 @@ public static class DbSeeder
                         I("Pudding", "Aan het eind: meeste → +6, minste → −6.", 8)),
                     List("Einde", 4,
                         "Na 3 rondes tel je de puddingen mee. Meeste punten wint."),
-                }),
+                },
+                quickSetup: "Schud de kaarten en deel ieder een hand (zie hieronder). De rest is de trekstapel. Leg pen en papier klaar voor de punten.",
+                playerRules: "Kaarten per speler in de hand:\n\n- **2 spelers:** 10 kaarten\n- **3 spelers:** 9 kaarten\n- **4 spelers:** 8 kaarten\n- **5 spelers:** 7 kaarten"),
 
             G("Qwixx", "Dobbelspel: kruis slim getallen aan zonder vast te lopen.", 2, 5, 15,
                 new List<Section>
@@ -184,7 +217,8 @@ public static class DbSeeder
                         I("Misworp", "Kun/wil je niets aankruisen als actieve speler? Zet een misworp: −5 punten elk.", 2)),
                     List("Einde", 4,
                         "Stopt zodra iemand 2 kleuren sluit of 4 misworpen heeft. Per rij: 1 kruis = 1, 2 = 3, 3 = 6 … min de misworpen."),
-                }),
+                },
+                quickSetup: "Ieder krijgt een scoreblok en een pen. Leg de 6 dobbelstenen (2 witte + 4 kleuren) in het midden."),
         };
     }
 }

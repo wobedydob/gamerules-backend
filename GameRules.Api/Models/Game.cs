@@ -19,6 +19,12 @@ public class Game
     public int? MaxPlayers { get; set; }
     public int? PlayTimeMinutes { get; set; }
 
+    /// <summary>Short "how to lay it out" markdown, shown pinned at the top.</summary>
+    public string? QuickSetup { get; set; }
+
+    /// <summary>Markdown describing how rules differ per player count.</summary>
+    public string? PlayerRules { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 

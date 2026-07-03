@@ -128,6 +128,12 @@ namespace GameRules.Api.Migrations
                     b.Property<int?>("PlayTimeMinutes")
                         .HasColumnType("int");
 
+                    b.Property<string>("PlayerRules")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("QuickSetup")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(220)
