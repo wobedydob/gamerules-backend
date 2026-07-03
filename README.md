@@ -41,8 +41,15 @@ Prerequisites: **.NET 8 SDK**, **MySQL 8+**.
    GRANT ALL PRIVILEGES ON gamerules.* TO 'gamerules'@'localhost';
    ```
 
-2. Configure `appsettings.Development.json` (connection string, JWT secret, and the
-   optional `Seed` admin account).
+2. Create your local dev settings from the template (this file is gitignored — it
+   holds secrets and is not committed):
+
+   ```bash
+   cp GameRules.Api/appsettings.Development.example.json GameRules.Api/appsettings.Development.json
+   ```
+
+   Then fill in the connection string, a JWT secret (≥32 chars), and the optional
+   `Seed` admin account.
 
 3. Run — migrations are applied and sample data is seeded automatically on startup:
 

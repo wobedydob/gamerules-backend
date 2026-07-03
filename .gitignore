@@ -2,3 +2,6 @@ bin/
 obj/
 *.user
 appsettings.*.local.json
+
+# Local dev secrets — copy appsettings.Development.example.json to create it
+appsettings.Development.json
