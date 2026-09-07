@@ -54,6 +54,40 @@ public class AuthController : ControllerBase
         return await BuildResponse(user);
     }
 
+    /// <summary>
+    /// wuppo.dev single-sign-on. Wisselt het portal-cookie (wuppo_sso, RS256)
+    /// in voor een games-JWT. De backend verifieert het cookie zelf tegen hello's
+    /// JWKS — geen gedeeld geheim, geen PHP. Onbekende gebruiker → JIT aangemaakt.
+    /// </summary>
+    [HttpPost("sso")]
+    public async Task<ActionResult<AuthResponseDto>> Sso([FromServices] IWuppoSsoService sso)
+    {
+        var identity = await sso.ValidateAsync(Request.Cookies["wuppo_sso"]);
+        if (identity is null)
+            return Unauthorized(new { message = "No valid wuppo.dev SSO session." });
+
+        var (email, name) = identity.Value;
+
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                DisplayName = string.IsNullOrWhiteSpace(name) ? email : name,
+                EmailConfirmed = true,
+            };
+            var result = await _userManager.CreateAsync(user);
+            if (!result.Succeeded)
+                return BadRequest(new { errors = result.Errors.Select(e => e.Description) });
+
+            await _userManager.AddToRoleAsync(user, AppRoles.Editor);
+        }
+
+        return await BuildResponse(user);
+    }
+
     [Authorize]
     [HttpGet("me")]
     public async Task<ActionResult<AuthResponseDto>> Me()

@@ -60,6 +60,10 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
+// ---- wuppo.dev SSO (verifieert het portal-cookie via hello's JWKS) ----
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IWuppoSsoService, WuppoSsoService>();
+
 // ---- CORS ----
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? new[] { "http://localhost:5173" };
